@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Profile</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <h2>User Profile</h2>
+  <div id="user-info"></div>
+  <button id="logout">Logout</button>
+
+  <script>
+    const { createClient } = supabase;
+    const supabaseClient = createClient(
+      "https://jxlcchbvawbkmzfigqmd.supabase.co",
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp4bGNjaGJ2YXdia216ZmlncW1kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg0ODA5OTgsImV4cCI6MjA3NDA1Njk5OH0.VBMshOHnWYkdSeDZ6asGwO2CaROp_tgQncQ-EWXF-ho"
+    );
+
+    async function loadProfile() {
+      const { data: { user } } = await supabaseClient.auth.getUser();
+      if (!user) {
+        window.location.href = "login.html";
+      } else {
+        document.getElementById("user-info").innerHTML = `
+          <p><strong>Name:</strong> ${user.user_metadata.full_name || "N/A"}</p>
+          <p><strong>Email:</strong> ${user.email}</p>
+        `;
+      }
+    }
+
+    loadProfile();
+
+    document.getElementById("logout").addEventListener("click", async () => {
+      await supabaseClient.auth.signOut();
+      window.location.href = "login.html";
+    });
+  </script>
+</body>
+</html>
